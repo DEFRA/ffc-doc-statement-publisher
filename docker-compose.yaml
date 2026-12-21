@@ -1,7 +1,7 @@
 services:
   ffc-doc-statement-publisher:
     ports:
-      - "3010:3010"
+      - "127.0.0.1:3010:3010"
     build:
       context: .
       target: production
@@ -10,6 +10,10 @@ services:
     depends_on:
       - ffc-doc-statement-azurite
       - ffc-doc-statement-publisher-postgres
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
     environment:
       APPINSIGHTS_CLOUDROLE: ffc-doc-statement-publisher-local
       MESSAGE_QUEUE_HOST: ${MESSAGE_QUEUE_HOST}
@@ -55,6 +59,8 @@ services:
 
   ffc-doc-statement-publisher-postgres:
     image: postgres:11.4-alpine
+    security_opt:
+      - no-new-privileges:true
     environment:
       POSTGRES_DB: ffc_doc_statement_publisher
       POSTGRES_PASSWORD: ppp
@@ -66,6 +72,8 @@ services:
   ffc-doc-statement-azurite:
     image: mcr.microsoft.com/azure-storage/azurite:3.35.0
     command: "azurite-blob --loose --blobHost 0.0.0.0 --skipApiVersionCheck"
+    security_opt:
+      - no-new-privileges:true
     labels:
       com.docker.compose.pay.role: ffc-doc-statement-azurite
     networks:
